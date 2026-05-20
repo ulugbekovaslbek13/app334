@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <title>Cyber Drum Kit</title>
+    <style>
+        body {
+            background: #030508;
+            font-family: sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+        .keys {
+            display: flex;
+            gap: 15px;
+        }
+        .key {
+            border: 2px solid #21262d;
+            border-radius: 10px;
+            padding: 15px;
+            width: 70px;
+            text-align: center;
+            color: white;
+            background: rgba(13, 17, 23, 0.8);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+            transition: all 0.07s ease;
+            cursor: pointer;
+        }
+        .playing {
+            transform: scale(1.1);
+            border-color: #58a6ff;
+            box-shadow: 0 0 25px #58a6ff;
+            color: #58a6ff;
+        }
+        kbd {
+            display: block;
+            font-size: 30px;
+            font-weight: bold;
+        }
+        .sound {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #8b949e;
+        }
+    </style>
+</head>
+<body>
+
+<div class="keys">
+    <div data-key="65" class="key"><kbd>A</kbd><span class="sound">Boom</span></div>
+    <div data-key="83" class="key"><kbd>S</kbd><span class="sound">Clap</span></div>
+    <div data-key="68" class="key"><kbd>D</kbd><span class="sound">Hihat</span></div>
+    <div data-key="70" class="key"><kbd>F</kbd><span class="sound">Kick</span></div>
+</div>
+
+<script>
+    function playSound(e) {
+        const keyCode = e.keyCode || e.currentTarget.getAttribute('data-key');
+        const key = document.querySelector(`.key[data-key="${keyCode}"]`);
+        if (!key) return;
+
+        key.classList.add('playing');
+
+        // Haqiqiy audio sintez qilish (Tashqi faylsiz ishlashi uchun)
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        
+        // Har xil tugmaga har xil nota
+        osc.frequency.setValueAtTime(keyCode * 4, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.00001, ctx.currentTime + 0.4);
+        
+        osc.start();
+        osc.stop(ctx.currentTime + 0.4);
+    }
+
+    window.addEventListener('keydown', playSound);
+    document.querySelectorAll('.key').forEach(k => k.addEventListener('click', playSound));
+    document.querySelectorAll('.key').forEach(k => k.addEventListener('transitionend', (e) => {
+        if (e.propertyName !== 'transform') return;
+        e.target.classList.remove('playing');
+    }));
+</script>
+
+</body>
+</html>
